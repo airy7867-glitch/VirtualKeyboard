@@ -1,0 +1,21 @@
+name: Build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: StardewModders/mod-reference-assemblies
+          path: refs
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: unzip -o VirtualKeyboard_1_3_0_source.zip -d src
+      - run: dotnet build src/VirtualKeyboard -c Release -p:GamePath="$PWD/refs" -p:EnableModDeploy=false
+      - run: unzip src/VirtualKeyboard/bin/Release/net6.0/*.zip -d out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VirtualKeyboard
+          path: out
