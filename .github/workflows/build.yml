@@ -1,5 +1,5 @@
 
-name: Build VirtualKeyboard
+name: Build VirtualKeyboard 1.4.0
 
 on:
   workflow_dispatch:
@@ -13,24 +13,22 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup Stardew Build Environment
+      - name: Extract source
+        run: |
+          unzip -q "VirtualKeyboard_1_4_0_source.zip" -d source
+          mkdir -p source/_releases
+          echo '<Project><PropertyGroup><ModZipPath>$(MSBuildThisFileDirectory)_releases</ModZipPath></PropertyGroup></Project>' > source/Directory.Build.props
+
+      - name: Setup build environment
         uses: Pathoschild/SMAPI-ModBuildWorkflow/add-build-environment@v1
 
-      - name: Extract Source
-        run: |
-          unzip -q "VirtualKeyboard_1_5_0_source (1).zip" -d source
+      - name: Build mod
+        run: dotnet build source/VirtualKeyboard/VirtualKeyboard.csproj -c Release
 
-      - name: Build Mod
-        run: |
-          dotnet build source/VirtualKeyboard/VirtualKeyboard.csproj -c Release /p:EnableModDeploy=false
-
-      - name: Upload ZIP
-        uses: actions/upload-artifact@v4
+      - name: Upload mod
+        uses: Pathoschild/SMAPI-ModBuildWorkflow/upload-release-artifacts@v1
         with:
-          name: VirtualKeyboard-1.5.0
-          path: source/VirtualKeyboard/bin/**/*.zip
-          if-no-files-found: error
+          path: source/_releases
           
