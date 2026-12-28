@@ -1,66 +1,42 @@
-
-name: Build VirtualKeyboard 1.5.0
+name: Build Stardew Mod
 
 on:
-  push:
   workflow_dispatch:
-
-permissions:
-  contents: read
+  push:
+    paths:
+      - "*.zip"
+      - ".github/workflows/build.yml"
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout repository
+      - name: Download source
         uses: actions/checkout@v4
 
-      - name: Set up .NET 6
+      - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 6.0.x
 
-      - name: Extract source archive
-        shell: bash
+      - name: Extract and build
         run: |
-          set -euo pipefail
-          unzip -o VirtualKeyboard_1_5_0_source.zip -d source
-          PROJECT="$(find source -name 'VirtualKeyboard.csproj' -print -quit)"
-          test -n "$PROJECT"
-          echo "PROJECT=$PROJECT" >> "$GITHUB_ENV"
-          echo "MOD_DIR=$(dirname "$PROJECT")" >> "$GITHUB_ENV"
+          unzip -q VirtualKeyboard_1_5_0_source.zip -d source
+          dotnet build source/VirtualKeyboard/VirtualKeyboard.csproj -c Release
 
-      - name: Get reference assemblies
+      - name: Package mod
         run: |
-          git clone --depth 1 https://github.com/StardewModders/mod-reference-assemblies.git refs
-          test -f "refs/Stardew Valley.dll"
-          test -f "refs/StardewModdingAPI.dll"
+          mkdir -p output/VirtualKeyboard
+          cp source/VirtualKeyboard/manifest.json output/VirtualKeyboard/
+          cp source/VirtualKeyboard/bin/Release/net6.0/VirtualKeyboard.dll output/VirtualKeyboard/
+          cp -r source/VirtualKeyboard/assets output/VirtualKeyboard/
+          cd output
+          zip -r VirtualKeyboard-1.5.0.zip VirtualKeyboard
 
-      - name: Build mod
-        run: |
-          dotnet build "$PROJECT" --configuration Release \
-            -p:GamePath="$GITHUB_WORKSPACE/refs" \
-            -p:EnableModDeploy=false \
-            -p:EnableModZip=false
-
-      - name: Prepare mod
-        shell: bash
-        run: |
-          set -euo pipefail
-          DLL="$(find "$MOD_DIR/bin/Release" -name 'VirtualKeyboard.dll' -print -quit)"
-          test -f "$DLL"
-          test -f "$MOD_DIR/manifest.json"
-          mkdir -p out/VirtualKeyboard
-          cp "$MOD_DIR/manifest.json" out/VirtualKeyboard/
-          cp "$DLL" out/VirtualKeyboard/
-          if [ -d "$MOD_DIR/assets" ]; then
-            cp -R "$MOD_DIR/assets" out/VirtualKeyboard/
-          fi
-
-      - name: Upload artifact
+      - name: Upload mod
         uses: actions/upload-artifact@v4
         with:
           name: VirtualKeyboard-1.5.0
-          path: out/
-          if-no-files-found: error
+          path: output/VirtualKeyboard-1.5.0.zip
           
