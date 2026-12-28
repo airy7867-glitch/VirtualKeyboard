@@ -1,3 +1,4 @@
+
 name: Build Stardew Mod
 
 on:
@@ -20,23 +21,17 @@ jobs:
         with:
           dotnet-version: 6.0.x
 
-      - name: Extract and build
+      - name: Extract source
         run: |
-          unzip -q VirtualKeyboard_1_5_0_source.zip -d source
+          unzip -q "VirtualKeyboard_1_5_0_source (1).zip" -d source
+
+      - name: Build mod
+        run: |
           dotnet build source/VirtualKeyboard/VirtualKeyboard.csproj -c Release
 
-      - name: Package mod
-        run: |
-          mkdir -p output/VirtualKeyboard
-          cp source/VirtualKeyboard/manifest.json output/VirtualKeyboard/
-          cp source/VirtualKeyboard/bin/Release/net6.0/VirtualKeyboard.dll output/VirtualKeyboard/
-          cp -r source/VirtualKeyboard/assets output/VirtualKeyboard/
-          cd output
-          zip -r VirtualKeyboard-1.5.0.zip VirtualKeyboard
-
-      - name: Upload mod
+      - name: Upload mod ZIP
         uses: actions/upload-artifact@v4
         with:
           name: VirtualKeyboard-1.5.0
-          path: output/VirtualKeyboard-1.5.0.zip
-          
+          path: source/VirtualKeyboard/bin/Release/net6.0/*.zip
+          if-no-files-found: error
