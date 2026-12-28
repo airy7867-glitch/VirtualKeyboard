@@ -1,5 +1,5 @@
 
-name: Build Stardew Mod
+name: Build VirtualKeyboard
 
 on:
   workflow_dispatch:
@@ -13,25 +13,24 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Download source
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: 6.0.x
+      - name: Setup Stardew Build Environment
+        uses: Pathoschild/SMAPI-ModBuildWorkflow/add-build-environment@v1
 
-      - name: Extract source
+      - name: Extract Source
         run: |
           unzip -q "VirtualKeyboard_1_5_0_source (1).zip" -d source
 
-      - name: Build mod
+      - name: Build Mod
         run: |
-          dotnet build source/VirtualKeyboard/VirtualKeyboard.csproj -c Release
+          dotnet build source/VirtualKeyboard/VirtualKeyboard.csproj -c Release /p:EnableModDeploy=false
 
-      - name: Upload mod ZIP
+      - name: Upload ZIP
         uses: actions/upload-artifact@v4
         with:
           name: VirtualKeyboard-1.5.0
-          path: source/VirtualKeyboard/bin/Release/net6.0/*.zip
+          path: source/VirtualKeyboard/bin/**/*.zip
           if-no-files-found: error
+          
