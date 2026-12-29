@@ -1,11 +1,11 @@
 
-name: Build VirtualKeyboard 1.4.0
+name: Build Aura Malaikat
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - "*.zip"
+      - "AuraMalaikat.zip"
       - ".github/workflows/build.yml"
 
 jobs:
@@ -16,19 +16,27 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Extract source
-        run: |
-          unzip -q "VirtualKeyboard_1_4_0_source.zip" -d source
-          mkdir -p source/_releases
-          echo '<Project><PropertyGroup><ModZipPath>$(MSBuildThisFileDirectory)_releases</ModZipPath></PropertyGroup></Project>' > source/Directory.Build.props
+        run: unzip -q AuraMalaikat.zip -d source
 
-      - name: Setup build environment
-        uses: Pathoschild/SMAPI-ModBuildWorkflow/add-build-environment@v1
+      - uses: Pathoschild/SMAPI-ModBuildWorkflow/add-build-environment@v1
 
-      - name: Build mod
-        run: dotnet build source/VirtualKeyboard/VirtualKeyboard.csproj -c Release
-
-      - name: Upload mod
-        uses: Pathoschild/SMAPI-ModBuildWorkflow/upload-release-artifacts@v1
+      - uses: actions/setup-dotnet@v4
         with:
-          path: source/_releases
+          dotnet-version: 6.0.x
+
+      - name: Build
+        run: dotnet build source/AuraMalaikat/AuraMalaikat.csproj -c Release
+
+      - name: Package mod
+        run: |
+          mkdir -p output/AuraMalaikat
+          cp source/AuraMalaikat/manifest.json output/AuraMalaikat/
+          cp source/AuraMalaikat/bin/Release/net6.0/AuraMalaikat.dll output/AuraMalaikat/
+          cd output
+          zip -r AuraMalaikat-v1.1.0.zip AuraMalaikat
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AuraMalaikat-v1.1.0
+          path: output/AuraMalaikat-v1.1.0.zip
           
