@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - "AutoGlow-source.zip"
+      - "AutoGlow-v1.1-source.zip"
       - ".github/workflows/build.yml"
 
 jobs:
@@ -15,23 +15,31 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-dotnet@v4
+      - name: Extract source
+        run: unzip -q AutoGlow-v1.1-source.zip -d source
+
+      - name: Setup SMAPI build environment
+        uses: Pathoschild/SMAPI-ModBuildWorkflow/add-build-environment@v1
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 6.0.x
-
-      - name: Extract source
-        run: unzip -q AutoGlow-source.zip -d source
-
-      - name: Setup SMAPI
-        uses: Pathoschild/SMAPI-ModBuildWorkflow/add-build-environment@v1
 
       - name: Build mod
         run: dotnet build source/AutoGlow/AutoGlow.csproj -c Release
 
-      - name: Upload mod ZIP
+      - name: Package mod
+        run: |
+          mkdir -p output/AutoGlow
+          cp source/AutoGlow/manifest.json output/AutoGlow/
+          cp source/AutoGlow/bin/Release/net6.0/AutoGlow.dll output/AutoGlow/
+          cd output
+          zip -r AutoGlow-v1.1.0.zip AutoGlow
+
+      - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: AutoGlow-v1.0.0
-          path: source/AutoGlow/bin/Release/net6.0/*.zip
-          if-no-files-found: error
+          name: AutoGlow-v1.1.0
+          path: output/AutoGlow-v1.1.0.zip
           
