@@ -1,11 +1,11 @@
 
-name: Build AutoGlow
+name: Build PlayerGlow
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - "AutoGlow-v1.1-source.zip"
+      - "PlayerGlow-1.0-source.zip"
       - ".github/workflows/build.yml"
 
 jobs:
@@ -16,30 +16,30 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Extract source
-        run: unzip -q AutoGlow-v1.1-source.zip -d source
-
-      - name: Setup SMAPI build environment
-        uses: Pathoschild/SMAPI-ModBuildWorkflow/add-build-environment@v1
+        run: unzip -q PlayerGlow-1.0-source.zip -d source
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 6.0.x
 
-      - name: Build mod
-        run: dotnet build source/AutoGlow/AutoGlow.csproj -c Release
+      - name: Setup SMAPI
+        uses: Pathoschild/SMAPI-ModBuildWorkflow/add-build-environment@v1
+
+      - name: Build
+        run: dotnet build source/PlayerGlow/PlayerGlow.csproj -c Release
 
       - name: Package mod
         run: |
-          mkdir -p output/AutoGlow
-          cp source/AutoGlow/manifest.json output/AutoGlow/
-          cp source/AutoGlow/bin/Release/net6.0/AutoGlow.dll output/AutoGlow/
+          mkdir -p output/PlayerGlow
+          cp source/PlayerGlow/manifest.json output/PlayerGlow/
+          cp source/PlayerGlow/bin/Release/net6.0/PlayerGlow.dll output/PlayerGlow/
           cd output
-          zip -r AutoGlow-v1.1.0.zip AutoGlow
+          zip -r PlayerGlow-v1.0.0.zip PlayerGlow
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: AutoGlow-v1.1.0
-          path: output/AutoGlow-v1.1.0.zip
+          name: PlayerGlow-v1.0.0
+          path: output/PlayerGlow-v1.0.0.zip
           
