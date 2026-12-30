@@ -1,11 +1,11 @@
 
-name: Build PlayerGlow
+name: Build CustomHudButton
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - "PlayerGlow-1.0-source.zip"
+      - "CustomHudButton_1.0_source.zip"
       - ".github/workflows/build.yml"
 
 jobs:
@@ -13,33 +13,26 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
       - name: Extract source
-        run: unzip -q PlayerGlow-1.0-source.zip -d source
+        run: unzip -q CustomHudButton_1.0_source.zip -d source
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 6.0.x
 
-      - name: Setup SMAPI
+      - name: Setup SMAPI build environment
         uses: Pathoschild/SMAPI-ModBuildWorkflow/add-build-environment@v1
 
-      - name: Build
-        run: dotnet build source/PlayerGlow/PlayerGlow.csproj -c Release
+      - name: Build mod
+        run: dotnet build source/CustomHudButton/CustomHudButton.csproj -c Release
 
-      - name: Package mod
-        run: |
-          mkdir -p output/PlayerGlow
-          cp source/PlayerGlow/manifest.json output/PlayerGlow/
-          cp source/PlayerGlow/bin/Release/net6.0/PlayerGlow.dll output/PlayerGlow/
-          cd output
-          zip -r PlayerGlow-v1.0.0.zip PlayerGlow
-
-      - name: Upload artifact
+      - name: Upload mod
         uses: actions/upload-artifact@v4
         with:
-          name: PlayerGlow-v1.0.0
-          path: output/PlayerGlow-v1.0.0.zip
-          
+          name: CustomHudButton-v1.0.0
+          path: source/CustomHudButton/bin/Release/net6.0/*.zip
+          if-no-files-found: error
