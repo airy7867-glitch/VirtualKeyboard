@@ -4,9 +4,6 @@ name: Build CustomHudButton
 on:
   workflow_dispatch:
   push:
-    paths:
-      - "*.zip"
-      - ".github/workflows/build.yml"
 
 jobs:
   build:
@@ -15,29 +12,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Extract source
+      - name: Find and extract source
         run: |
-          SOURCE_ZIP=$(find . -maxdepth 1 -type f -iname '*source*.zip' | head -n 1)
-          if [ -z "$SOURCE_ZIP" ]; then
-            echo "Source ZIP tidak ditemukan!"
-            ls -la
+          mkdir -p source
+          find . -maxdepth 1 -type f -iname '*.zip' -print
+          ZIP=$(find . -maxdepth 1 -type f -iname '*CustomHudButton*source*.zip' | head -n 1)
+          if [ -z "$ZIP" ]; then
+            echo "SOURCE ZIP TIDAK DITEMUKAN"
             exit 1
           fi
-          echo "Menggunakan: $SOURCE_ZIP"
-          unzip -q "$SOURCE_ZIP" -d source
-          
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+          unzip -q "$ZIP" -d source
+
+      - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 6.0.x
 
-      - name: Setup SMAPI
-        uses: Pathoschild/SMAPI-ModBuildWorkflow/add-build-environment@v1
+      - uses: Pathoschild/SMAPI-ModBuildWorkflow/add-build-environment@v1
 
       - name: Build
         run: dotnet build source/CustomHudButton/CustomHudButton.csproj -c Release
 
-      - name: Package mod
+      - name: Package
         run: |
           mkdir -p output/CustomHudButton
           cp source/CustomHudButton/manifest.json output/CustomHudButton/
@@ -46,11 +41,6 @@ jobs:
           cp -r source/CustomHudButton/i18n output/CustomHudButton/
           cd output
           zip -r CustomHudButton-v1.0.0.zip CustomHudButton
-
-      - name: Verify ZIP
-        run: |
-          unzip -l output/CustomHudButton-v1.0.0.zip
-          unzip -p output/CustomHudButton-v1.0.0.zip CustomHudButton/manifest.json
 
       - uses: actions/upload-artifact@v4
         with:
