@@ -1,11 +1,11 @@
 
-name: Build CustomHudButton
+name: Build SDVClient
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - "CustomHudButton_1.0_source.zip"
+      - "SDVClient-source.zip"
       - ".github/workflows/build.yml"
 
 jobs:
@@ -13,26 +13,32 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
       - name: Extract source
-        run: unzip -q CustomHudButton_1.0_source.zip -d source
+        run: unzip -q SDVClient-source.zip -d source
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 6.0.x
 
-      - name: Setup SMAPI build environment
+      - name: Setup SMAPI
         uses: Pathoschild/SMAPI-ModBuildWorkflow/add-build-environment@v1
 
-      - name: Build mod
-        run: dotnet build source/CustomHudButton/CustomHudButton.csproj -c Release
+      - name: Build
+        run: dotnet build source/SDVClient/SDVClient.csproj -c Release
+
+      - name: Package mod
+        run: |
+          mkdir -p output/SDVClient
+          cp source/SDVClient/manifest.json output/SDVClient/
+          cp source/SDVClient/bin/Release/net6.0/SDVClient.dll output/SDVClient/
 
       - name: Upload mod
         uses: actions/upload-artifact@v4
         with:
-          name: CustomHudButton-v1.0.0
-          path: source/CustomHudButton/bin/Release/net6.0/*.zip
+          name: SDVClient-v1.0.0
+          path: output/SDVClient/
           if-no-files-found: error
+          
