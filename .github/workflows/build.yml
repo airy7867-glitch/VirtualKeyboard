@@ -1,11 +1,11 @@
 
-name: Build SDVClient
+name: Build CustomHudButton
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - "SDVClient-source.zip"
+      - "*.zip"
       - ".github/workflows/build.yml"
 
 jobs:
@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Extract source
-        run: unzip -q SDVClient-source.zip -d source
+        run: unzip -q "CustomHudButton_1.0_source (2).zip" -d source
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
@@ -27,18 +27,25 @@ jobs:
         uses: Pathoschild/SMAPI-ModBuildWorkflow/add-build-environment@v1
 
       - name: Build
-        run: dotnet build source/SDVClient/SDVClient.csproj -c Release
+        run: dotnet build source/CustomHudButton/CustomHudButton.csproj -c Release
 
       - name: Package mod
         run: |
-          mkdir -p output/SDVClient
-          cp source/SDVClient/manifest.json output/SDVClient/
-          cp source/SDVClient/bin/Release/net6.0/SDVClient.dll output/SDVClient/
+          mkdir -p output/CustomHudButton
+          cp source/CustomHudButton/manifest.json output/CustomHudButton/
+          cp source/CustomHudButton/bin/Release/net6.0/CustomHudButton.dll output/CustomHudButton/
+          cp -r source/CustomHudButton/assets output/CustomHudButton/
+          cp -r source/CustomHudButton/i18n output/CustomHudButton/
+          cd output
+          zip -r CustomHudButton-v1.0.0.zip CustomHudButton
 
-      - name: Upload mod
-        uses: actions/upload-artifact@v4
+      - name: Verify ZIP
+        run: |
+          unzip -l output/CustomHudButton-v1.0.0.zip
+          unzip -p output/CustomHudButton-v1.0.0.zip CustomHudButton/manifest.json
+
+      - uses: actions/upload-artifact@v4
         with:
-          name: SDVClient-v1.0.0
-          path: output/SDVClient/
-          if-no-files-found: error
+          name: CustomHudButton-v1.0.0
+          path: output/CustomHudButton-v1.0.0.zip
           
